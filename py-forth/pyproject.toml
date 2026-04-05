@@ -40,6 +40,7 @@ packages = ["uc_forth"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "../core" = "uc_forth/core"
+"../web" = "uc_forth/web"
 "../LICENSE" = "LICENSE"
 
 [tool.hatch.build.targets.sdist.force-include]

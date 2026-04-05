@@ -1,12 +1,12 @@
 package server
 
 import (
-	"embed"
 	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
 	"net/http"
+	"os"
 	"strings"
 
 	"github.com/cuber-it/uc-forth/go-forth/forth"
@@ -44,8 +44,8 @@ type DefineRequest struct {
 	Author      string   `json:"author,omitempty"`
 }
 
-// New creates a new server
-func New(vm *forth.VM, webFS embed.FS) *Server {
+// New creates a new server. webDir is the path to the web/ directory (or "" to disable).
+func New(vm *forth.VM, webDir string) *Server {
 	srv := &Server{
 		vm:       vm,
 		sessions: forth.NewSessionManager(vm),
@@ -53,10 +53,8 @@ func New(vm *forth.VM, webFS embed.FS) *Server {
 		hub:      NewHub(),
 	}
 
-	// Try to get the web subdirectory
-	subFS, err := fs.Sub(webFS, "web")
-	if err == nil {
-		srv.webFS = subFS
+	if webDir != "" {
+		srv.webFS = os.DirFS(webDir)
 	}
 
 	srv.registerRoutes()

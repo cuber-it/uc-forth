@@ -2,7 +2,6 @@ package main
 
 import (
 	"bufio"
-	"embed"
 	"flag"
 	"fmt"
 	"net/http"
@@ -15,9 +14,6 @@ import (
 	"github.com/cuber-it/uc-forth/go-forth/forth"
 	"github.com/cuber-it/uc-forth/go-forth/server"
 )
-
-//go:embed web/*
-var webFS embed.FS
 
 func main() {
 	port := flag.Int("port", 4000, "HTTP server port")
@@ -71,7 +67,8 @@ func main() {
 
 	// Start HTTP server
 	if !*noServer {
-		srv := server.New(vm, webFS)
+		webDir := findDir("web")
+		srv := server.New(vm, webDir)
 		go func() {
 			addr := fmt.Sprintf(":%d", *port)
 			fmt.Printf("uc-forth server listening on http://localhost%s\n", addr)
@@ -91,26 +88,23 @@ func main() {
 	}
 }
 
-// findCoreDir locates the shared core/ directory relative to the executable.
-func findCoreDir() string {
+// findDir locates a shared directory (core/, web/) relative to the executable or CWD.
+func findDir(name string) string {
 	exe, err := os.Executable()
 	if err == nil {
 		exe, _ = filepath.EvalSymlinks(exe)
-		// Try: <exe>/../core/, <exe>/../../core/
-		for _, rel := range []string{"../core", "../../core"} {
+		for _, rel := range []string{"../" + name, "../../" + name} {
 			dir := filepath.Join(filepath.Dir(exe), rel)
 			if fi, err := os.Stat(dir); err == nil && fi.IsDir() {
 				return dir
 			}
 		}
 	}
-	// Try: ../core/ (relative to CWD)
-	if fi, err := os.Stat("../core"); err == nil && fi.IsDir() {
-		return "../core"
+	if fi, err := os.Stat("../" + name); err == nil && fi.IsDir() {
+		return "../" + name
 	}
-	// Try: core/ (relative to CWD)
-	if fi, err := os.Stat("core"); err == nil && fi.IsDir() {
-		return "core"
+	if fi, err := os.Stat(name); err == nil && fi.IsDir() {
+		return name
 	}
 	return ""
 }
@@ -137,7 +131,7 @@ func loadFthFile(vm *forth.VM, path string) (int, error) {
 }
 
 func loadCore(vm *forth.VM) {
-	coreDir := findCoreDir()
+	coreDir := findDir("core")
 	if coreDir == "" {
 		fmt.Fprintln(os.Stderr, "Warning: core/ directory not found")
 		return
@@ -151,7 +145,7 @@ func loadCore(vm *forth.VM) {
 }
 
 func loadInit(vm *forth.VM) {
-	coreDir := findCoreDir()
+	coreDir := findDir("core")
 	if coreDir == "" {
 		return
 	}

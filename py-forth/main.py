@@ -163,9 +163,15 @@ def main() -> None:
     # Start HTTP server in background thread
     if not args.no_server:
         session_manager = SessionManager(vm)
-        web_root = os.path.join(os.path.dirname(__file__), "web")
-        if not os.path.isdir(web_root):
-            web_root = None
+        web_root = None
+        for candidate in [
+            os.path.join(os.path.dirname(__file__), "..", "web"),
+            os.path.join(os.path.dirname(__file__), "web"),
+            "web", "../web",
+        ]:
+            if os.path.isdir(candidate):
+                web_root = candidate
+                break
         server = ForthServer(vm, session_manager, web_root=web_root)
         server_thread = threading.Thread(target=server.start, args=(args.port,), daemon=True)
         server_thread.start()
