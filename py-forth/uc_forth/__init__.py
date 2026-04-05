@@ -1,6 +1,6 @@
 """uc-forth — A Forth-based knowledge and execution kernel."""
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 import os
 

@@ -1,6 +1,6 @@
 # Changelog — uc-forth (Go)
 
-## 0.1.0 — 2026-04-05
+## 1.0.0 — 2026-04-05
 
 Initial public release. See [root CHANGELOG](../CHANGELOG.md) for full details.
 

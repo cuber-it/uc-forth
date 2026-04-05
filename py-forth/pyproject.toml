@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uc-forth"
-version = "0.1.0"
+version = "1.0.0"
 description = "Embeddable Forth interpreter — scripting engine with module system, catalog, REST API, and inference"
 readme = "README.md"
 license = "Apache-2.0"
@@ -41,10 +41,14 @@ packages = ["uc_forth"]
 [tool.hatch.build.targets.wheel.force-include]
 "../core" = "uc_forth/core"
 "../web" = "uc_forth/web"
-"../LICENSE" = "LICENSE"
+
+[tool.hatch.build.targets.sdist]
+include = ["uc_forth/", "tests/", "server/", "main.py", "README.md", "LICENSE"]
 
 [tool.hatch.build.targets.sdist.force-include]
-"../core" = "core"
+"../core" = "uc_forth/core"
+"../web" = "uc_forth/web"
+"../LICENSE" = "LICENSE"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

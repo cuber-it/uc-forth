@@ -141,7 +141,7 @@ func loadCore(vm *forth.VM) {
 		fmt.Fprintf(os.Stderr, "Warning: %v\n", err)
 		return
 	}
-	fmt.Printf("uc-forth v0.1 — loaded %d core definitions\n", loaded)
+	fmt.Printf("uc-forth v1.0 — loaded %d core definitions\n", loaded)
 }
 
 func loadInit(vm *forth.VM) {
