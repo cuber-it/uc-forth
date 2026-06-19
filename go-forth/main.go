@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"embed"
 	"flag"
 	"fmt"
 	"net/http"
@@ -14,6 +15,12 @@ import (
 	"github.com/cuber-it/uc-forth/go-forth/forth"
 	"github.com/cuber-it/uc-forth/go-forth/server"
 )
+
+// Standard library embedded into the binary so forth4minds is self-contained
+// (no external core/ directory needed at runtime — mirrors prolog's base.plg).
+//
+//go:embed core/core.fth core/init.fth
+var coreFS embed.FS
 
 func main() {
 	port := flag.Int("port", 4000, "HTTP server port")
@@ -109,11 +116,7 @@ func findDir(name string) string {
 	return ""
 }
 
-func loadFthFile(vm *forth.VM, path string) (int, error) {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return 0, err
-	}
+func loadFthData(vm *forth.VM, label string, data []byte) int {
 	loaded := 0
 	for _, line := range strings.Split(string(data), "\n") {
 		line = strings.TrimSpace(line)
@@ -122,34 +125,38 @@ func loadFthFile(vm *forth.VM, path string) (int, error) {
 		}
 		result := vm.Eval(line)
 		if strings.HasPrefix(result, "Error:") {
-			fmt.Fprintf(os.Stderr, "%s: %s (line: %s)\n", filepath.Base(path), result, line)
+			fmt.Fprintf(os.Stderr, "%s: %s (line: %s)\n", label, result, line)
 		} else {
 			loaded++
 		}
 	}
-	return loaded, nil
+	return loaded
+}
+
+func loadFthFile(vm *forth.VM, path string) (int, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return 0, err
+	}
+	return loadFthData(vm, filepath.Base(path), data), nil
 }
 
 func loadCore(vm *forth.VM) {
-	coreDir := findDir("core")
-	if coreDir == "" {
-		fmt.Fprintln(os.Stderr, "Warning: core/ directory not found")
-		return
-	}
-	loaded, err := loadFthFile(vm, filepath.Join(coreDir, "core.fth"))
+	data, err := coreFS.ReadFile("core/core.fth")
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "Warning: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Warning: embedded core.fth missing: %v\n", err)
 		return
 	}
+	loaded := loadFthData(vm, "core.fth", data)
 	fmt.Printf("uc-forth v1.0 — loaded %d core definitions\n", loaded)
 }
 
 func loadInit(vm *forth.VM) {
-	coreDir := findDir("core")
-	if coreDir == "" {
+	data, err := coreFS.ReadFile("core/init.fth")
+	if err != nil {
 		return
 	}
-	_, _ = loadFthFile(vm, filepath.Join(coreDir, "init.fth"))
+	loadFthData(vm, "init.fth", data)
 }
 
 func runREPL(vm *forth.VM) {
